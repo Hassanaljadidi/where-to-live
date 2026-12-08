@@ -1,5 +1,5 @@
 // يخزّن واجهة التطبيق ومربعات الخريطة للعمل السريع؛ بيانات التحليل تُحفظ في IndexedDB من التطبيق.
-const V = 'wtl-v2';
+const V = 'wtl-v3';
 const SHELL = ['./', 'index.html', 'js/app.bundle.js', 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'wtl-tiles').map(k => caches.delete(k))))); self.clients.claim(); });

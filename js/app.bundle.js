@@ -1025,12 +1025,19 @@ out center tags 30;`;
   <label for="rk">\u0646\u0635\u0641 \u0627\u0644\u0642\u0637\u0631 \u062D\u0648\u0644 \u0645\u0643\u0627\u0646 \u0627\u0644\u0639\u0645\u0644 \u062F\u0627\u062E\u0644 \u0645\u062D\u0627\u0641\u0638\u0629 \u0645\u0633\u0642\u0637<output>${ar(S.radiusKm)} \u0643\u0645</output></label><input type="range" id="rk" min="5" max="60" step="1" value="${S.radiusKm}">
   <label for="dn">\u0639\u062F\u062F \u0627\u0644\u062C\u064A\u0648\u0628 \u0627\u0644\u062A\u064A \u062A\u064F\u062D\u0644\u064E\u0651\u0644 \u0628\u0639\u0645\u0642 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627<output>${ar(S.deepN)}</output></label><input type="range" id="dn" min="10" max="150" step="5" value="${S.deepN}">
   <h3>\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0627\u0632\u062F\u062D\u0627\u0645 \u0627\u0644\u062A\u0646\u0628\u0624\u064A\u0629 (TomTom)</h3>
-  <p class="sm mut">\u0627\u062E\u062A\u064A\u0627\u0631\u064A \u0644\u0643\u0646\u0647 \u0636\u0631\u0648\u0631\u064A \u0644\u0645\u0639\u064A\u0627\u0631 \u0627\u0644\u0627\u0632\u062F\u062D\u0627\u0645. \u0623\u0646\u0634\u0626 \u0645\u0641\u062A\u0627\u062D\u064B\u0627 \u0645\u062C\u0627\u0646\u064A\u064B\u0627 \u0645\u0646 developer.tomtom.com. \u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0623\u0643\u062B\u0631 \u0623\u0645\u0627\u0646\u064B\u0627: \u0648\u0633\u064A\u0637 Cloudflare Worker \u0627\u0644\u0645\u0631\u0641\u0642 \u064A\u062D\u0641\u0638 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0633\u0631\u064B\u0651\u0627 \u0639\u0644\u0649 \u0627\u0644\u062E\u0627\u062F\u0645. \u0627\u0644\u0628\u062F\u064A\u0644: \u0645\u0641\u062A\u0627\u062D \u0645\u062D\u0644\u064A \u064A\u064F\u062D\u0641\u0638 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 \u0641\u0642\u0637 \u0648\u0644\u0627 \u064A\u064F\u0636\u0645\u064E\u0651\u0646 \u0641\u064A \u0627\u0644\u0643\u0648\u062F.</p>
-  <label for="tm">\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0627\u062A\u0635\u0627\u0644</label><select id="tm"><option value="none">\u063A\u064A\u0631 \u0645\u0641\u0639\u0651\u0644</option><option value="proxy">\u0648\u0633\u064A\u0637 \u0622\u0645\u0646 (\u0645\u0648\u0635\u0649 \u0628\u0647)</option><option value="key">\u0645\u0641\u062A\u0627\u062D \u0645\u062D\u0644\u064A \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632</option></select>
-  <label for="tp">\u0631\u0627\u0628\u0637 \u0627\u0644\u0648\u0633\u064A\u0637</label><input type="url" id="tp" dir="ltr" placeholder="https://where-to-live-proxy.yourname.workers.dev" value="${esc(t.proxy)}">
-  <label for="tk">\u0645\u0641\u062A\u0627\u062D TomTom</label><input type="text" id="tk" dir="ltr" autocomplete="off" value="${esc(t.key)}">
+  <p class="sm mut">\u0627\u062E\u062A\u064A\u0627\u0631\u064A \u0644\u0643\u0646\u0647 \u0636\u0631\u0648\u0631\u064A \u0644\u0645\u0639\u064A\u0627\u0631 \u0627\u0644\u0627\u0632\u062F\u062D\u0627\u0645. \u0623\u0646\u0634\u0626 \u0645\u0641\u062A\u0627\u062D\u064B\u0627 \u0645\u062C\u0627\u0646\u064A\u064B\u0627 \u0645\u0646 developer.tomtom.com \u062B\u0645 \u0627\u0644\u0635\u0642\u0647 \u0647\u0646\u0627. \u0644\u0627 \u062A\u062D\u062A\u0627\u062C \u0631\u0627\u0628\u0637 \u0648\u0633\u064A\u0637. \u064A\u064F\u062D\u0641\u0638 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 \u0641\u0642\u0637 \u0648\u0644\u0627 \u064A\u0638\u0647\u0631 \u0641\u064A \u0643\u0648\u062F \u0627\u0644\u0645\u0648\u0642\u0639.</p>
+  <label for="tm">\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0627\u062A\u0635\u0627\u0644</label><select id="tm"><option value="none">\u063A\u064A\u0631 \u0645\u0641\u0639\u0651\u0644</option><option value="key">\u0645\u0641\u062A\u0627\u062D TomTom \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 (\u0627\u0644\u0623\u0633\u0647\u0644)</option><option value="proxy">\u0648\u0633\u064A\u0637 Cloudflare (\u0644\u0644\u0645\u062A\u0642\u062F\u0645\u064A\u0646)</option></select>
+  <div id="wp"><label for="tp">\u0631\u0627\u0628\u0637 \u0627\u0644\u0648\u0633\u064A\u0637</label><input type="url" id="tp" dir="ltr" placeholder="https://where-to-live-proxy.yourname.workers.dev" value="${esc(t.proxy)}"></div>
+  <div id="wk"><label for="tk">\u0645\u0641\u062A\u0627\u062D TomTom</label><input type="text" id="tk" dir="ltr" autocomplete="off" placeholder="\u0627\u0644\u0635\u0642 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0647\u0646\u0627" value="${esc(t.key)}"></div>
   <div class="row" style="margin-top:10px"><button class="btn p" id="tsave">\u062D\u0641\u0638 \u0648\u062A\u0637\u0628\u064A\u0642</button><span id="tres" class="sm"></span></div></div>`);
-      $("#tm").value = t.mode;
+      $("#tm").value = t.mode === "none" ? "key" : t.mode;
+      const tmSync = () => {
+        const m = $("#tm").value;
+        $("#wp").hidden = m !== "proxy";
+        $("#wk").hidden = m !== "key";
+      };
+      $("#tm").onchange = tmSync;
+      tmSync();
       $("#gsave").onclick = () => {
         dlg.close();
         setGate(+$("#glat").value, +$("#glon").value, "\u0645\u064F\u062F\u062E\u0644 \u064A\u062F\u0648\u064A\u064B\u0627");
@@ -1059,7 +1066,11 @@ out center tags 30;`;
         const rk = +$("#rk").value, dn = +$("#dn").value, changed = rk !== S.radiusKm;
         S.radiusKm = rk;
         S.deepN = dn;
-        S.tt = { mode: $("#tm").value, proxy: $("#tp").value.trim(), key: $("#tk").value.trim() };
+        let mode = $("#tm").value;
+        const key = $("#tk").value.trim(), proxy = $("#tp").value.trim();
+        if (mode === "key" && !key) mode = "none";
+        if (mode === "proxy" && !proxy) mode = key ? "key" : "none";
+        S.tt = { mode, proxy, key };
         save();
         trafDone = null;
         if (layOn.traffic) drawTraffic();

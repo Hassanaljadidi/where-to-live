@@ -515,12 +515,14 @@ function openSettings() {
   <label for="rk">نصف القطر حول مكان العمل داخل محافظة مسقط<output>${ar(S.radiusKm)} كم</output></label><input type="range" id="rk" min="5" max="60" step="1" value="${S.radiusKm}">
   <label for="dn">عدد الجيوب التي تُحلَّل بعمق تلقائيًا<output>${ar(S.deepN)}</output></label><input type="range" id="dn" min="10" max="150" step="5" value="${S.deepN}">
   <h3>بيانات الازدحام التنبؤية (TomTom)</h3>
-  <p class="sm mut">اختياري لكنه ضروري لمعيار الازدحام. أنشئ مفتاحًا مجانيًا من developer.tomtom.com. الطريقة الأكثر أمانًا: وسيط Cloudflare Worker المرفق يحفظ المفتاح سرًّا على الخادم. البديل: مفتاح محلي يُحفظ على هذا الجهاز فقط ولا يُضمَّن في الكود.</p>
-  <label for="tm">طريقة الاتصال</label><select id="tm"><option value="none">غير مفعّل</option><option value="proxy">وسيط آمن (موصى به)</option><option value="key">مفتاح محلي على هذا الجهاز</option></select>
-  <label for="tp">رابط الوسيط</label><input type="url" id="tp" dir="ltr" placeholder="https://where-to-live-proxy.yourname.workers.dev" value="${esc(t.proxy)}">
-  <label for="tk">مفتاح TomTom</label><input type="text" id="tk" dir="ltr" autocomplete="off" value="${esc(t.key)}">
+  <p class="sm mut">اختياري لكنه ضروري لمعيار الازدحام. أنشئ مفتاحًا مجانيًا من developer.tomtom.com ثم الصقه هنا. لا تحتاج رابط وسيط. يُحفظ المفتاح على هذا الجهاز فقط ولا يظهر في كود الموقع.</p>
+  <label for="tm">طريقة الاتصال</label><select id="tm"><option value="none">غير مفعّل</option><option value="key">مفتاح TomTom على هذا الجهاز (الأسهل)</option><option value="proxy">وسيط Cloudflare (للمتقدمين)</option></select>
+  <div id="wp"><label for="tp">رابط الوسيط</label><input type="url" id="tp" dir="ltr" placeholder="https://where-to-live-proxy.yourname.workers.dev" value="${esc(t.proxy)}"></div>
+  <div id="wk"><label for="tk">مفتاح TomTom</label><input type="text" id="tk" dir="ltr" autocomplete="off" placeholder="الصق المفتاح هنا" value="${esc(t.key)}"></div>
   <div class="row" style="margin-top:10px"><button class="btn p" id="tsave">حفظ وتطبيق</button><span id="tres" class="sm"></span></div></div>`);
-  $('#tm').value = t.mode;
+  $('#tm').value = t.mode === 'none' ? 'key' : t.mode;
+  const tmSync = () => { const m = $('#tm').value; $('#wp').hidden = m !== 'proxy'; $('#wk').hidden = m !== 'key'; };
+  $('#tm').onchange = tmSync; tmSync();
   $('#gsave').onclick = () => { dlg.close(); setGate(+$('#glat').value, +$('#glon').value, 'مُدخل يدويًا'); };
   $('#gpick').onclick = () => { dlg.close(); pick('اضغط على بوابة الدخول إلى مقر PDO', ll => setGate(ll.lat, ll.lon, 'محدد يدويًا على الخريطة')); };
   $('#gfind').onclick = async () => {
@@ -534,7 +536,9 @@ function openSettings() {
   for (const id of ['rk', 'dn']) $('#' + id).oninput = e => e.target.previousElementSibling.querySelector('output').textContent = ar(e.target.value) + (id === 'rk' ? ' كم' : '');
   $('#tsave').onclick = async () => {
     const rk = +$('#rk').value, dn = +$('#dn').value, changed = rk !== S.radiusKm;
-    S.radiusKm = rk; S.deepN = dn; S.tt = { mode: $('#tm').value, proxy: $('#tp').value.trim(), key: $('#tk').value.trim() }; save();
+    S.radiusKm = rk; S.deepN = dn; let mode = $('#tm').value; const key = $('#tk').value.trim(), proxy = $('#tp').value.trim();
+    if (mode === 'key' && !key) mode = 'none'; if (mode === 'proxy' && !proxy) mode = key ? 'key' : 'none';
+    S.tt = { mode, proxy, key }; save();
     trafDone = null; if (layOn.traffic) drawTraffic();
     if (E.ttReady(S.tt)) {
       $('#tres').textContent = 'اختبار الاتصال…';
