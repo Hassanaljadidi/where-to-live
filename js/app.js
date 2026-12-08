@@ -54,7 +54,7 @@ for (const k in LAY) lay[k] = L.layerGroup();
 const selG = L.layerGroup().addTo(map);
 function renderLayBox() {
   $('#layBox').innerHTML = Object.entries(LAY).map(([k, [t]]) => `<label><input type="checkbox" data-l="${k}" ${layOn[k] ? 'checked' : ''}>${t}</label>`).join('') +
-    `<div class="legend">${[['#0b6b3a', 'ممتاز'], ['#5fb86a', 'جيد جدًا'], ['#e8c42a', 'متوسط'], ['#ee8a2c', 'ضعيف'], ['#d93b30', 'غير مناسب'], ['#9aa0a6', 'بيانات غير كافية']].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
+    `<div class="legend">${[['#0b6b3a', 'ممتاز'], ['#2fa84f', 'جيد جدًا'], ['#e8c42a', 'متوسط'], ['#ee8a2c', 'ضعيف'], ['#d93b30', 'غير مناسب'], ['#9aa0a6', 'بيانات غير كافية']].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
 }
 renderLayBox();
 $('#layBox').onchange = e => { const k = e.target.dataset.l; if (!k) return; layOn[k] = e.target.checked; LS.set('layers', layOn); syncLayers(); };
@@ -200,6 +200,9 @@ function fitView() {
   const r = ranked().slice(0, 10);
   if (r.length) map.fitBounds(L.latLngBounds(r.map(c => [c.lat, c.lon]).concat([[S.gate.lat, S.gate.lon]])).pad(0.15), { paddingBottomRight: [0, innerWidth < 900 ? innerHeight * 0.46 : 0] });
 }
+// نصف قطر الهالة: ٤٢٠ م فعلية عند التكبير، ولا يقل عن ٢٦ بكسل عند عرض المدينة كاملة
+const haloPx = () => Math.max(26, 420 / (40075016.686 * Math.cos(S.gate.lat * Math.PI / 180) / 2 ** (map.getZoom() + 8)));
+map.on('zoomend', () => { const r = haloPx(); lay.heat.eachLayer(l => l.setRadius && l.setRadius(r)); });
 function drawHeat() {
   lay.heat.clearLayers();
   const cell = 0.0045, cells = new Map();
@@ -211,7 +214,9 @@ function drawHeat() {
   }
   for (const [k, { c }] of cells) {
     const [i, j] = k.split(':').map(Number);
-    L.rectangle([[i * cell, j * cell], [(i + 1) * cell, (j + 1) * cell]], { renderer: cv, stroke: false, fillColor: c.g.c, fillOpacity: c.A ? 0.42 : 0.16, interactive: !!c.A })
+    if (!c.A) { L.rectangle([[i * cell, j * cell], [(i + 1) * cell, (j + 1) * cell]], { renderer: cv, stroke: false, fillColor: c.g.c, fillOpacity: 0.12, interactive: false }).addTo(lay.heat); continue; }
+    // هالة واضحة حول كل موقع محلَّل: تظهر من مستوى المدينة كاملة
+    L.circleMarker([c.A.lat ?? c.lat, c.A.lon ?? c.lon], { renderer: cv, radius: haloPx(), color: c.g.c, weight: 2, opacity: 0.9, fillColor: c.g.c, fillOpacity: c.sc.state === 'ok' ? 0.45 : 0.25 })
       .on('click', () => select(c)).addTo(lay.heat);
   }
 }
@@ -221,9 +226,9 @@ function drawCands() {
   for (const c of st.cands) {
     if (!c.A) { if (c.kind === 'pocket' && c.free) L.circleMarker([c.lat, c.lon], { renderer: cv, radius: 3, color: '#9aa0a6', weight: 1, fillOpacity: 0.6 }).on('click', () => select(c)).addTo(lay.cands); continue; }
     const r = top.indexOf(c);
-    if (c.A.pocket?.poly?.length > 2) L.polygon(c.A.pocket.poly, { renderer: cv, color: c.g.c, weight: 1.5, fillOpacity: 0.18 }).on('click', () => select(c)).addTo(lay.walk);
-    if (r >= 0) L.marker([c.A.lat ?? c.lat, c.A.lon ?? c.lon], { icon: L.divIcon({ className: '', html: `<div class="rank" style="background:${c.g.c}">${ar(r + 1)}</div>`, iconSize: [26, 26] }), zIndexOffset: 500 - r }).on('click', () => select(c)).addTo(lay.cands);
-    else L.circleMarker([c.A.lat ?? c.lat, c.A.lon ?? c.lon], { renderer: cv, radius: 7, color: '#fff', weight: 2, fillColor: c.g.c, fillOpacity: 1 }).on('click', () => select(c)).addTo(lay.cands);
+    if (c.A.pocket?.poly?.length > 2) L.polygon(c.A.pocket.poly, { renderer: cv, color: c.g.c, weight: 2.5, fillOpacity: 0.45 }).on('click', () => select(c)).addTo(lay.walk);
+    if (r >= 0) L.marker([c.A.lat ?? c.lat, c.A.lon ?? c.lon], { icon: L.divIcon({ className: '', html: `<div class="rank" style="background:${c.g.c}">${ar(r + 1)}</div>`, iconSize: [30, 30] }), zIndexOffset: 500 - r }).on('click', () => select(c)).addTo(lay.cands);
+    else L.circleMarker([c.A.lat ?? c.lat, c.A.lon ?? c.lon], { renderer: cv, radius: 9, color: '#fff', weight: 2.5, fillColor: c.g.c, fillOpacity: 1 }).on('click', () => select(c)).addTo(lay.cands);
   }
 }
 let mosDone = false, shopDone = false;

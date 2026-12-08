@@ -460,7 +460,7 @@ export function grade(sc) {
   if (sc.state === 'fail' && sc.fails.some(x => x.includes('مسجد') || x.includes('المسجد'))) return { k: 'bad', t: 'غير مناسب', c: '#d93b30' };
   const t = sc.total - (sc.state === 'fail' ? 20 : 0);
   if (t >= 82) return { k: 'ex', t: 'ممتاز', c: '#0b6b3a' };
-  if (t >= 70) return { k: 'vg', t: 'جيد جدًا', c: '#5fb86a' };
+  if (t >= 70) return { k: 'vg', t: 'جيد جدًا', c: '#2fa84f' };
   if (t >= 56) return { k: 'av', t: 'متوسط', c: '#e8c42a' };
   if (t >= 42) return { k: 'wk', t: 'ضعيف', c: '#ee8a2c' };
   return { k: 'bad', t: 'غير مناسب', c: '#d93b30' };

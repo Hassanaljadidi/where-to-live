@@ -577,7 +577,7 @@ out center tags 30;`;
     if (sc.state === "fail" && sc.fails.some((x) => x.includes("\u0645\u0633\u062C\u062F") || x.includes("\u0627\u0644\u0645\u0633\u062C\u062F"))) return { k: "bad", t: "\u063A\u064A\u0631 \u0645\u0646\u0627\u0633\u0628", c: "#d93b30" };
     const t = sc.total - (sc.state === "fail" ? 20 : 0);
     if (t >= 82) return { k: "ex", t: "\u0645\u0645\u062A\u0627\u0632", c: "#0b6b3a" };
-    if (t >= 70) return { k: "vg", t: "\u062C\u064A\u062F \u062C\u062F\u064B\u0627", c: "#5fb86a" };
+    if (t >= 70) return { k: "vg", t: "\u062C\u064A\u062F \u062C\u062F\u064B\u0627", c: "#2fa84f" };
     if (t >= 56) return { k: "av", t: "\u0645\u062A\u0648\u0633\u0637", c: "#e8c42a" };
     if (t >= 42) return { k: "wk", t: "\u0636\u0639\u064A\u0641", c: "#ee8a2c" };
     return { k: "bad", t: "\u063A\u064A\u0631 \u0645\u0646\u0627\u0633\u0628", c: "#d93b30" };
@@ -607,7 +607,7 @@ out center tags 30;`;
       base = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "basemap", attribution: '\xA9 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
       base.bringToBack();
     }, renderLayBox = function() {
-      $("#layBox").innerHTML = Object.entries(LAY).map(([k, [t]]) => `<label><input type="checkbox" data-l="${k}" ${layOn[k] ? "checked" : ""}>${t}</label>`).join("") + `<div class="legend">${[["#0b6b3a", "\u0645\u0645\u062A\u0627\u0632"], ["#5fb86a", "\u062C\u064A\u062F \u062C\u062F\u064B\u0627"], ["#e8c42a", "\u0645\u062A\u0648\u0633\u0637"], ["#ee8a2c", "\u0636\u0639\u064A\u0641"], ["#d93b30", "\u063A\u064A\u0631 \u0645\u0646\u0627\u0633\u0628"], ["#9aa0a6", "\u0628\u064A\u0627\u0646\u0627\u062A \u063A\u064A\u0631 \u0643\u0627\u0641\u064A\u0629"]].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join("")}</div>`;
+      $("#layBox").innerHTML = Object.entries(LAY).map(([k, [t]]) => `<label><input type="checkbox" data-l="${k}" ${layOn[k] ? "checked" : ""}>${t}</label>`).join("") + `<div class="legend">${[["#0b6b3a", "\u0645\u0645\u062A\u0627\u0632"], ["#2fa84f", "\u062C\u064A\u062F \u062C\u062F\u064B\u0627"], ["#e8c42a", "\u0645\u062A\u0648\u0633\u0637"], ["#ee8a2c", "\u0636\u0639\u064A\u0641"], ["#d93b30", "\u063A\u064A\u0631 \u0645\u0646\u0627\u0633\u0628"], ["#9aa0a6", "\u0628\u064A\u0627\u0646\u0627\u062A \u063A\u064A\u0631 \u0643\u0627\u0641\u064A\u0629"]].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join("")}</div>`;
     }, syncLayers = function() {
       for (const k in lay) {
         if (layOn[k] && !map.hasLayer(lay[k])) lay[k].addTo(map);
@@ -674,7 +674,11 @@ out center tags 30;`;
       }
       for (const [k, { c }] of cells) {
         const [i, j] = k.split(":").map(Number);
-        L.rectangle([[i * cell, j * cell], [(i + 1) * cell, (j + 1) * cell]], { renderer: cv, stroke: false, fillColor: c.g.c, fillOpacity: c.A ? 0.42 : 0.16, interactive: !!c.A }).on("click", () => select(c)).addTo(lay.heat);
+        if (!c.A) {
+          L.rectangle([[i * cell, j * cell], [(i + 1) * cell, (j + 1) * cell]], { renderer: cv, stroke: false, fillColor: c.g.c, fillOpacity: 0.12, interactive: false }).addTo(lay.heat);
+          continue;
+        }
+        L.circleMarker([c.A.lat ?? c.lat, c.A.lon ?? c.lon], { renderer: cv, radius: haloPx(), color: c.g.c, weight: 2, opacity: 0.9, fillColor: c.g.c, fillOpacity: c.sc.state === "ok" ? 0.45 : 0.25 }).on("click", () => select(c)).addTo(lay.heat);
       }
     }, drawCands = function() {
       lay.cands.clearLayers();
@@ -686,9 +690,9 @@ out center tags 30;`;
           continue;
         }
         const r = top.indexOf(c);
-        if (c.A.pocket?.poly?.length > 2) L.polygon(c.A.pocket.poly, { renderer: cv, color: c.g.c, weight: 1.5, fillOpacity: 0.18 }).on("click", () => select(c)).addTo(lay.walk);
-        if (r >= 0) L.marker([c.A.lat ?? c.lat, c.A.lon ?? c.lon], { icon: L.divIcon({ className: "", html: `<div class="rank" style="background:${c.g.c}">${ar(r + 1)}</div>`, iconSize: [26, 26] }), zIndexOffset: 500 - r }).on("click", () => select(c)).addTo(lay.cands);
-        else L.circleMarker([c.A.lat ?? c.lat, c.A.lon ?? c.lon], { renderer: cv, radius: 7, color: "#fff", weight: 2, fillColor: c.g.c, fillOpacity: 1 }).on("click", () => select(c)).addTo(lay.cands);
+        if (c.A.pocket?.poly?.length > 2) L.polygon(c.A.pocket.poly, { renderer: cv, color: c.g.c, weight: 2.5, fillOpacity: 0.45 }).on("click", () => select(c)).addTo(lay.walk);
+        if (r >= 0) L.marker([c.A.lat ?? c.lat, c.A.lon ?? c.lon], { icon: L.divIcon({ className: "", html: `<div class="rank" style="background:${c.g.c}">${ar(r + 1)}</div>`, iconSize: [30, 30] }), zIndexOffset: 500 - r }).on("click", () => select(c)).addTo(lay.cands);
+        else L.circleMarker([c.A.lat ?? c.lat, c.A.lon ?? c.lon], { renderer: cv, radius: 9, color: "#fff", weight: 2.5, fillColor: c.g.c, fillOpacity: 1 }).on("click", () => select(c)).addTo(lay.cands);
       }
     }, drawMosques = function() {
       if (mosDone || !st.D) return;
@@ -1298,6 +1302,11 @@ out center tags 30;`;
         $("#retry").onclick = () => run(true);
       }
     }
+    const haloPx = () => Math.max(26, 420 / (40075016686e-3 * Math.cos(S.gate.lat * Math.PI / 180) / 2 ** (map.getZoom() + 8)));
+    map.on("zoomend", () => {
+      const r = haloPx();
+      lay.heat.eachLayer((l) => l.setRadius && l.setRadius(r));
+    });
     let mosDone = false, shopDone = false;
     const CATC = { grocery: "#2a7de1", food: "#e0662f", bakery: "#b07a2a", pharmacy: "#16a37f", laundry: "#7b5cd6", barber: "#d14b8f", other: "#8a8f94" };
     let trafDone = null;
