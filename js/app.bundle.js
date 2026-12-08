@@ -1427,8 +1427,18 @@ out center tags 30;`;
         render();
       }
     });
-    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {
-    });
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      const had = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {
+      });
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (had && !reloaded) {
+          reloaded = true;
+          location.reload();
+        }
+      });
+    }
     run();
   }
 })();

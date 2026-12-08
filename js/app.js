@@ -555,6 +555,11 @@ $('#bSet').onclick = openSettings;
 /* ---------- البدء ---------- */
 applyTheme(); drawGate(); syncLayers();
 addEventListener('keydown', e => { if (e.key === 'Escape' && st.sel) { st.sel = null; selG.clearLayers(); render(); } });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+  let reloaded = false; // عند وصول نسخة جديدة: إعادة تحميل مرة واحدة لتطبيقها فورًا
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+}
 run();
 }
