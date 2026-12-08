@@ -68,6 +68,9 @@ button{cursor:pointer}
 #map{position:fixed;inset:calc(env(safe-area-inset-top) + 57px) 0 0 0;background:var(--bg2)}
 @media(min-width:900px){#map{inset-inline-start:420px}}
 .leaflet-container{font:inherit;background:var(--bg2)}
+.basemap{filter:saturate(.55) brightness(1.03)}
+:root[data-theme=dark] .basemap{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .basemap{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.4)}}
 .leaflet-popup-content{font:13px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;direction:rtl;margin:10px 12px}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}
 .leaflet-control-attribution{font-size:10px;direction:ltr}

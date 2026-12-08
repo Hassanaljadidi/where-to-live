@@ -42,7 +42,7 @@ const cv = L.canvas({ padding: 0.3 });
 let base;
 function setBase() {
   if (base) map.removeLayer(base);
-  base = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${isDark() ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`, { maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap contributors © CARTO' }).addTo(map);
+  base = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'basemap', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
   base.bringToBack();
 }
 const LAY = {
@@ -395,7 +395,7 @@ function renderSrc() {
   <tr><th>OpenStreetMap عبر Overpass</th><td>المساجد (${ar(D.mosques.length)})، المحلات والخدمات (${ar(D.pois.length)})، الحدائق (${ar(D.parks.length)})، الشوارع السكنية، الإشارات والدوّارات، وشبكة المشي التفصيلية.<br>لقطة البيانات: ${fmtDate(D.osmBase || D.fetchedAt)} · جُلبت: ${fmtDate(D.fetchedAt)}<br><span class="mut">موثوقية جيدة للمواقع؛ قد تنقص بعض المحلات الصغيرة أو المساجد غير المرسومة. ترخيص ODbL.</span></td></tr>
   <tr><th>OSRM (router.project-osrm.org)</th><td>أزمنة القيادة والمسارات البديلة على شبكة OSM <b>بلا حركة مرور</b> (زمن طريق فارغ). تُستخدم عند غياب TomTom.<br><span class="mut">خادم تجريبي عام مجاني، بلا ضمان توفر.</span></td></tr>
   <tr><th>TomTom Routing</th><td>${E.ttReady(S.tt) ? `مفعّل (${S.tt.mode === 'proxy' ? 'عبر وسيط آمن' : 'مفتاح محلي على هذا الجهاز'}). أزمنة <b>تنبؤية</b> ليوم العمل القادم (${E.nextWorkday()}) مبنية على أنماط السرعة التاريخية لكل وقت، لا بيانات لحظية. حُلّل بها ${ar(withTT.length)} موقعًا.` : 'غير مفعّل — معيار الازدحام مستبعد.'}<br><span class="mut">تغطية حركة المرور في عُمان مدعومة لدى TomTom. الباقة المجانية تكفي للاستخدام الشخصي.</span></td></tr>
-  <tr><th>الخريطة الأساسية</th><td>CARTO Basemaps على بيانات OpenStreetMap.</td></tr>
+  <tr><th>الخريطة الأساسية</th><td>خرائط OpenStreetMap الرسمية (بلا مفتاح). في الوضع الليلي تُعكس ألوانها داخل التطبيق.</td></tr>
   </tbody></table>
   <h3>ما لا يتوفر</h3><p class="sm">لا تتوفر مجانًا بيانات تاريخية مفصّلة لنقاط الاختناق في مسقط (منتج TomTom Traffic Stats مدفوع)، لذا تُقاس نقاط التأثير على المسار بعدد الإشارات والدوّارات من OSM، ويُعرض الازدحام الحالي كطبقة مرئية من TomTom. لا يُعرض أي رقم غير مستمد من هذه المصادر.</p>
   <h3>منهجية التقييم</h3><p class="sm">مسافة المسجد محسوبة على مسارات المشي الفعلية (Dijkstra على شبكة OSM) مع منع عبور الطرق السريعة إلا عند معبر، وعقوبة لعبور الطرق الرئيسية. الخدمات تُعد ضمن نطاق مشي فعلي. الموقع الذي لا يحقق شرط المسجد يُستبعد من المؤهلة. الدرجة = متوسط مرجّح للمعايير المتوفرة فقط، ومستوى الثقة ينخفض عند غياب أي مصدر.</p>
