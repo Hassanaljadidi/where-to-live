@@ -753,6 +753,7 @@ out center tags 30;`;
       const good = d.filter((x) => x[1] > 3).slice(0, 2).map((x) => K[x[0]]);
       return good.length ? `\u064A\u062A\u0641\u0648\u0651\u0642 \u0641\u064A ${good.join(" \u0648")} \u0645\u0642\u0627\u0631\u0646\u0629\u064B \u0628\u0648\u0633\u064A\u0637 \u0627\u0644\u0645\u0648\u0627\u0642\u0639 \u0627\u0644\u0645\u0624\u0647\u0644\u0629` : "\u0645\u062A\u0648\u0627\u0632\u0646 \u0641\u064A \u062C\u0645\u064A\u0639 \u0627\u0644\u0645\u0639\u0627\u064A\u064A\u0631 \u062F\u0648\u0646 \u062A\u0641\u0648\u0651\u0642 \u0648\u0627\u0636\u062D";
     }, setTab = function(t) {
+      if (pState() === 0) setP(1);
       st.tab = t;
       st.sel = null;
       selG.clearLayers();
@@ -1165,7 +1166,7 @@ out center tags 30;`;
     };
     mq.addEventListener?.("change", applyTheme);
     const map = L.map("map", { zoomControl: false, preferCanvas: true }).setView([S.gate.lat, S.gate.lon], 12);
-    L.control.zoom({ position: "bottomleft" }).addTo(map);
+    L.control.zoom({ position: innerWidth < 900 ? "topright" : "bottomleft" }).addTo(map);
     const cv = L.canvas({ padding: 0.3 });
     let base;
     const LAY = {
@@ -1328,11 +1329,44 @@ out center tags 30;`;
       const t = e.target.closest("[data-t]");
       if (t) setTab(t.dataset.t);
     };
-    $("#grab").onclick = () => {
-      const p = $("#panel");
-      p.classList.toggle("full");
-      p.classList.remove("min");
+    const panel = $("#panel"), STATES = ["min", "", "full"];
+    const pState = () => panel.classList.contains("min") ? 0 : panel.classList.contains("full") ? 2 : 1;
+    const setP = (i) => {
+      panel.classList.remove("min", "full");
+      if (STATES[i]) panel.classList.add(STATES[i]);
+      setTimeout(() => map.invalidateSize(), 280);
     };
+    $("#grab").onclick = () => setP(pState() === 0 ? 1 : 0);
+    let dragY = null, dragH = 0;
+    const onStart = (e) => {
+      if (innerWidth >= 900) return;
+      dragY = e.touches[0].clientY;
+      dragH = panel.getBoundingClientRect().height;
+      panel.classList.add("drag");
+    };
+    const onMove = (e) => {
+      if (dragY == null) return;
+      const dy = e.touches[0].clientY - dragY;
+      if (Math.abs(dy) > 6) {
+        panel.style.height = Math.max(50, Math.min(innerHeight - 80, dragH - dy)) + "px";
+        e.preventDefault();
+      }
+    };
+    const onEnd = (e) => {
+      if (dragY == null) return;
+      const dy = e.changedTouches[0].clientY - dragY;
+      dragY = null;
+      panel.classList.remove("drag");
+      panel.style.height = "";
+      if (Math.abs(dy) < 6) return;
+      const h = dragH - dy, H = innerHeight;
+      setP(h < H * 0.25 ? 0 : h > H * 0.7 ? 2 : 1);
+    };
+    for (const el of [$("#grab"), $("#tabs")]) {
+      el.addEventListener("touchstart", onStart, { passive: true });
+      el.addEventListener("touchmove", onMove, { passive: false });
+      el.addEventListener("touchend", onEnd);
+    }
     const item = (c, i) => `<div class="it" data-id="${esc(c.id)}" tabindex="0"><div class="sc" style="background:${c.g.c}">${c.sc.total == null ? "\u061F" : ar(c.sc.total)}</div><div><b>${i != null ? ar(i + 1) + ". " : ""}${esc(label(c))}</b><div class="mut">${c.A?.mosque ? `\u0645\u0633\u062C\u062F ${ar(c.A.mosque.d)} \u0645 \xB7 ` : ""}\u0630\u0647\u0627\u0628 ${mins(c.sc.v.am)} \xB7 ${c.sc.v.svc != null ? ar(c.sc.v.svc) + " \u062E\u062F\u0645\u0629" : "\u062A\u0642\u062F\u064A\u0631 \u0623\u0648\u0644\u064A"}</div></div><span class="mut sm">${c.g.t}</span></div>`;
     const ttNote = () => ttReady(S.tt) ? "" : `<div class="note warn">\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0627\u0632\u062F\u062D\u0627\u0645 \u0627\u0644\u062A\u0646\u0628\u0624\u064A\u0629 \u063A\u064A\u0631 \u0645\u0641\u0639\u0651\u0644\u0629\u060C \u0644\u0630\u0627 \u0645\u0639\u064A\u0627\u0631 \u0627\u0644\u0627\u0632\u062F\u062D\u0627\u0645 (25\u066A) \u0645\u0633\u062A\u0628\u0639\u062F \u0645\u0646 \u0627\u0644\u062A\u0642\u064A\u064A\u0645 \u0627\u0644\u0622\u0646 \u0648\u0623\u0632\u0645\u0646\u0629 \u0627\u0644\u0642\u064A\u0627\u062F\u0629 \u062A\u0642\u062F\u064A\u0631\u064A\u0629 \u0628\u0644\u0627 \u062D\u0631\u0643\u0629 \u0645\u0631\u0648\u0631. <button class="btn" id="goSet" style="min-height:34px;margin-top:6px">\u0625\u0639\u062F\u0627\u062F TomTom</button></div>`;
     document.addEventListener("click", (e) => {
@@ -1368,7 +1402,7 @@ out center tags 30;`;
     async function select(c) {
       if (!c) return;
       st.sel = c;
-      $("#panel").classList.remove("min");
+      if (pState() === 0) setP(1);
       renderCard(c);
       map.panTo([c.A?.lat ?? c.lat, c.A?.lon ?? c.lon]);
       if (!c.A) {

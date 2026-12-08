@@ -37,7 +37,7 @@ mq.addEventListener?.('change', applyTheme);
 
 /* ---------- الخريطة ---------- */
 const map = L.map('map', { zoomControl: false, preferCanvas: true }).setView([S.gate.lat, S.gate.lon], 12);
-L.control.zoom({ position: 'bottomleft' }).addTo(map);
+L.control.zoom({ position: innerWidth < 900 ? 'topright' : 'bottomleft' }).addTo(map);
 const cv = L.canvas({ padding: 0.3 });
 let base;
 function setBase() {
@@ -296,9 +296,23 @@ function why(c, pool) {
 const dayHrs = c => { const v = c.sc?.v; return v?.am != null ? (v.am + (v.pm ?? v.am)) / 3600 : null; };
 
 /* ---------- اللوحة ---------- */
-function setTab(t) { st.tab = t; st.sel = null; selG.clearLayers(); for (const b of $('#tabs').children) b.setAttribute('aria-selected', b.dataset.t === t); render(); }
+function setTab(t) { if (pState() === 0) setP(1); st.tab = t; st.sel = null; selG.clearLayers(); for (const b of $('#tabs').children) b.setAttribute('aria-selected', b.dataset.t === t); render(); }
 $('#tabs').onclick = e => { const t = e.target.closest('[data-t]'); if (t) setTab(t.dataset.t); };
-$('#grab').onclick = () => { const p = $('#panel'); p.classList.toggle('full'); p.classList.remove('min'); };
+// الورقة السفلية: ثلاث حالات (مخفية، نصف، كاملة) بالسحب أو اللمس
+const panel = $('#panel'), STATES = ['min', '', 'full'];
+const pState = () => panel.classList.contains('min') ? 0 : panel.classList.contains('full') ? 2 : 1;
+const setP = i => { panel.classList.remove('min', 'full'); if (STATES[i]) panel.classList.add(STATES[i]); setTimeout(() => map.invalidateSize(), 280); };
+$('#grab').onclick = () => setP(pState() === 0 ? 1 : 0);
+let dragY = null, dragH = 0;
+const onStart = e => { if (innerWidth >= 900) return; dragY = e.touches[0].clientY; dragH = panel.getBoundingClientRect().height; panel.classList.add('drag'); };
+const onMove = e => { if (dragY == null) return; const dy = e.touches[0].clientY - dragY; if (Math.abs(dy) > 6) { panel.style.height = Math.max(50, Math.min(innerHeight - 80, dragH - dy)) + 'px'; e.preventDefault(); } };
+const onEnd = e => {
+  if (dragY == null) return; const dy = e.changedTouches[0].clientY - dragY; dragY = null; panel.classList.remove('drag'); panel.style.height = '';
+  if (Math.abs(dy) < 6) return;
+  const h = dragH - dy, H = innerHeight;
+  setP(h < H * 0.25 ? 0 : h > H * 0.7 ? 2 : 1);
+};
+for (const el of [$('#grab'), $('#tabs')]) { el.addEventListener('touchstart', onStart, { passive: true }); el.addEventListener('touchmove', onMove, { passive: false }); el.addEventListener('touchend', onEnd); }
 function render() {
   $('#cmpN').textContent = ar(cmp.length);
   if (!st.D) return;
@@ -407,7 +421,7 @@ function renderSrc() {
 /* ---------- بطاقة الموقع ---------- */
 async function select(c) {
   if (!c) return;
-  st.sel = c; $('#panel').classList.remove('min');
+  st.sel = c; if (pState() === 0) setP(1);
   renderCard(c);
   map.panTo([c.A?.lat ?? c.lat, c.A?.lon ?? c.lon]);
   if (!c.A) { status('تحليل هذا الموقع…', 0.5); await analyze(c); status(c.err ? 'تعذّر التحليل: ' + c.err : 'تم ✓'); rescore(); render(); }

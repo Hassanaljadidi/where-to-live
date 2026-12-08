@@ -98,8 +98,10 @@ button{cursor:pointer}
 <style>
 #panel{position:fixed;z-index:950;background:var(--bg);display:flex;flex-direction:column}
 @media(min-width:900px){#panel{top:calc(env(safe-area-inset-top) + 57px);bottom:0;inset-inline-start:0;width:420px;border-inline-end:1px solid var(--line)}#grab{display:none}}
-@media(max-width:899px){#panel{inset-inline:0;bottom:0;height:46vh;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgb(0 0 0/.15);transition:height .25s;padding-bottom:env(safe-area-inset-bottom)}#panel.full{height:calc(100vh - env(safe-area-inset-top) - 70px)}#panel.min{height:118px}}
-#grab{border:0;background:none;height:22px;display:grid;place-items:center;flex:none}
+@media(max-width:899px){#panel{inset-inline:0;bottom:0;height:46vh;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgb(0 0 0/.15);transition:height .25s;padding-bottom:env(safe-area-inset-bottom);overflow:hidden}#panel.full{height:calc(100vh - env(safe-area-inset-top) - 70px)}#panel.min{height:calc(52px + env(safe-area-inset-bottom))}#panel.min #tabs,#panel.min #body{visibility:hidden}#panel.drag{transition:none}}
+#grab{border:0;background:none;width:100%;min-height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:none;touch-action:none;padding:8px 0 2px}
+#grab span{display:none;font-size:13px;color:var(--mut)}
+#panel.min #grab span{display:block}
 #grab i{width:44px;height:5px;border-radius:3px;background:var(--line)}
 #tabs{display:flex;gap:2px;padding:6px 10px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none;scrollbar-width:none}
 #tabs button{border:0;background:none;padding:10px 12px;border-bottom:2px solid transparent;color:var(--mut);white-space:nowrap;min-height:44px}
@@ -117,7 +119,7 @@ h3{font-size:15px;margin:18px 0 8px}
 .note.warn{background:var(--wbg);color:var(--wink)}
 </style>
 <aside id="panel" aria-label="النتائج">
-  <button id="grab" aria-label="توسيع اللوحة"><i></i></button>
+  <button id="grab" aria-label="إظهار أو إخفاء القائمة"><i></i><span>اسحب للأعلى لعرض النتائج</span></button>
   <nav id="tabs" role="tablist">
     <button role="tab" data-t="sum" aria-selected="true">الخلاصة</button>
     <button role="tab" data-t="list">أفضل المواقع</button>
@@ -183,7 +185,7 @@ th{font-weight:500;color:var(--mut)}
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button class="tb" id="dlgX" aria-label="إغلاق">✕</button></div><div class="db" id="dlgB"></div></dialog>
 
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="js/app.bundle.js?v=5"></script>
+<script src="js/app.bundle.js?v=6"></script>
 <noscript><p style="padding:80px 20px">يتطلب هذا التطبيق تفعيل JavaScript.</p></noscript>
 </body>
 </html>
