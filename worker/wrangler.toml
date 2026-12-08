@@ -1,0 +1,6 @@
+name = "where-to-live-proxy"
+main = "tomtom-proxy.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://YOUR-USERNAME.github.io"

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أين أسكن؟ | Where to Live</title>
+<meta name="description" content="اكتشف أفضل الجيوب السكنية في مسقط حسب قرب المسجد والعمل والازدحام والخدمات">
+<meta name="theme-color" content="#0b6b3a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1513" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أين أسكن؟">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+/* VOICE: هادئ، دقيق، عملي — أداة قرار لا لوحة إعلانية
+   IDEA: خريطة مسّاح: الجيوب السكنية مرسومة كقطع ملوّنة حول المساجد
+   PICTURE: الخريطة نفسها تملأ الشاشة، والبطاقات ورقة جانبية
+   COLOUR+TYPE: أبيض/فحمي، أخضر عُماني للتقييم، رمل للتمييز؛ IBM Plex Sans Arabic
+   LAYOUT: خريطة كاملة + لوحة يمين (سطح المكتب) / ورقة سفلية (الهاتف) */
+:root{color-scheme:light;--bg:#ffffff;--bg2:#f3f5f4;--ink:#14201c;--mut:#5b6a65;--line:#e1e7e4;--pri:#0b6b3a;--pri2:#e5f3ea;--acc:#c99a2e;--bad:#d93b30;--sh:0 6px 24px rgb(0 0 0 / .12);--wbg:#fff6e0;--wink:#6b4e00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1513;--bg2:#16201d;--ink:#e6ece9;--mut:#9fb0aa;--line:#26332f;--pri:#4cc27f;--pri2:#173328;--wbg:#2c2512;--wink:#e9cf8a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1513;--bg2:#16201d;--ink:#e6ece9;--mut:#9fb0aa;--line:#26332f;--pri:#4cc27f;--pri2:#173328;--wbg:#2c2512;--wink:#e9cf8a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{position:fixed;inset:0 0 auto 0;z-index:1000;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line)}
+#brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto}
+#brand svg{flex:none}
+#brand b{font-size:19px;line-height:1.1;display:block}
+#brand small{color:var(--mut);font-size:12px;display:block}
+.tb{height:40px;min-width:40px;padding:0 12px;border:1px solid var(--line);background:var(--bg);border-radius:10px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tb:hover{background:var(--bg2)}
+.tb .bd{background:var(--pri);color:#fff;border-radius:9px;font-size:12px;padding:0 6px;line-height:18px}
+@media(max-width:640px){.tb .lb{display:none}#brand small{display:none}}
+#prog{position:fixed;z-index:1001;inset-inline:0;top:calc(env(safe-area-inset-top) + 57px);height:3px;background:transparent}
+#prog i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
+#status{position:fixed;z-index:1001;top:calc(env(safe-area-inset-top) + 66px);inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:20px;font-size:13px;max-width:92vw;box-shadow:var(--sh);display:none}
+#status.on{display:block}
+</style>
+<header id="top">
+  <div id="brand">
+    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0b6b3a"/><path d="M32 12c-9 0-16 7-16 16 0 12 16 26 16 26s16-14 16-26c0-9-7-16-16-16z" fill="#fff"/><path d="M24 33v-6l8-6 8 6v6z" fill="#0b6b3a"/><path d="M30 33v-4h4v4z" fill="#fff"/><circle cx="32" cy="17.5" r="2" fill="#c99a2e"/></svg>
+    <div><b>أين أسكن؟</b><small>Where to Live · مسقط</small></div>
+  </div>
+  <button class="tb" id="bEval" title="تقييم عقار محدد"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span class="lb">تقييم عقار</span></button>
+  <button class="tb" id="bCmp" title="المقارنة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span class="lb">مقارنة</span><span class="bd" id="cmpN">0</span></button>
+  <button class="tb" id="bSet" title="الإعدادات ومصادر البيانات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span class="lb">الإعدادات</span></button>
+  <button class="tb" id="bTheme" title="الوضع الليلي" aria-label="تبديل الوضع الليلي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
+</header>
+<div id="prog"><i></i></div>
+<div id="status" role="status" aria-live="polite"></div>
+
+<style>
+#map{position:fixed;inset:calc(env(safe-area-inset-top) + 57px) 0 0 0;background:var(--bg2)}
+@media(min-width:900px){#map{inset-inline-start:420px}}
+.leaflet-container{font:inherit;background:var(--bg2)}
+.leaflet-popup-content{font:13px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;direction:rtl;margin:10px 12px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}
+.leaflet-control-attribution{font-size:10px;direction:ltr}
+.leaflet-bar a{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#14201c;border:3px solid #fff;box-shadow:var(--sh);display:grid;place-items:center}
+.pin span{transform:rotate(45deg);color:#fff;font-size:11px;font-weight:700}
+.rank{width:26px;height:26px;border-radius:50%;color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 8px rgb(0 0 0/.3)}
+#layBtn{position:fixed;z-index:900;top:calc(env(safe-area-inset-top) + 72px);inset-inline-end:12px}
+#layBox{position:fixed;z-index:900;top:calc(env(safe-area-inset-top) + 120px);inset-inline-end:12px;width:230px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:10px 12px;display:none}
+#layBox.on{display:block}
+#layBox label{display:flex;align-items:center;gap:8px;min-height:34px}
+#layBox input{width:18px;height:18px;accent-color:var(--pri)}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px;font-size:11px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+#pickHint{position:fixed;z-index:950;bottom:24px;inset-inline-start:50%;transform:translateX(50%);background:var(--acc);color:#14201c;padding:10px 16px;border-radius:24px;box-shadow:var(--sh);display:none;font-weight:500}
+#pickHint.on{display:flex;gap:10px;align-items:center}
+#pickHint button{border:0;background:#14201c;color:#fff;border-radius:16px;padding:4px 12px}
+</style>
+<div id="map" aria-label="خريطة الملاءمة السكنية"></div>
+<button class="tb" id="layBtn" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l10 6-10 6L2 8z"/><path d="M2 14l10 6 10-6"/></svg><span>الطبقات</span></button>
+<div id="layBox"></div>
+<div id="pickHint"><span id="pickTxt">اضغط على الخريطة لتحديد الموقع</span><button id="pickCancel">إلغاء</button></div>
+
+<style>
+#panel{position:fixed;z-index:950;background:var(--bg);display:flex;flex-direction:column}
+@media(min-width:900px){#panel{top:calc(env(safe-area-inset-top) + 57px);bottom:0;inset-inline-start:0;width:420px;border-inline-end:1px solid var(--line)}#grab{display:none}}
+@media(max-width:899px){#panel{inset-inline:0;bottom:0;height:46vh;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgb(0 0 0/.15);transition:height .25s;padding-bottom:env(safe-area-inset-bottom)}#panel.full{height:calc(100vh - env(safe-area-inset-top) - 70px)}#panel.min{height:118px}}
+#grab{border:0;background:none;height:22px;display:grid;place-items:center;flex:none}
+#grab i{width:44px;height:5px;border-radius:3px;background:var(--line)}
+#tabs{display:flex;gap:2px;padding:6px 10px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none;scrollbar-width:none}
+#tabs button{border:0;background:none;padding:10px 12px;border-bottom:2px solid transparent;color:var(--mut);white-space:nowrap;min-height:44px}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pri);font-weight:700}
+#body{overflow-y:auto;padding:14px 16px 28px;flex:1;-webkit-overflow-scrolling:touch}
+h2{font-size:20px;line-height:1.25;margin:4px 0 10px}
+h3{font-size:15px;margin:18px 0 8px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.empty{padding:28px 8px;text-align:center;color:var(--mut)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:500}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{background:var(--bg2);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mut);margin:10px 0}
+.note.warn{background:var(--wbg);color:var(--wink)}
+</style>
+<aside id="panel" aria-label="النتائج">
+  <button id="grab" aria-label="توسيع اللوحة"><i></i></button>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-t="sum" aria-selected="true">الخلاصة</button>
+    <button role="tab" data-t="list">أفضل المواقع</button>
+    <button role="tab" data-t="flt">المعايير</button>
+    <button role="tab" data-t="fav">المفضلة</button>
+    <button role="tab" data-t="src">المصادر</button>
+  </nav>
+  <div id="body"><div class="empty">جارٍ التحميل…</div></div>
+</aside>
+
+<style>
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.it:hover{background:var(--bg2)}
+.sc{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px}
+.it b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .mut{font-size:12.5px}
+.q{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.q h4{margin:0 0 4px;font-size:13px;color:var(--mut);font-weight:500}
+.q p{margin:0}
+.q a{color:var(--pri);cursor:pointer;font-weight:700;text-decoration:none}
+.hero{background:var(--pri2);border-radius:16px;padding:14px 16px;margin-bottom:12px;display:flex;gap:14px;align-items:center;cursor:pointer}
+.hero .big{font-size:40px;font-weight:700;line-height:1;color:var(--pri)}
+</style>
+
+<style>
+.card h2{margin-bottom:2px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.kpi{background:var(--bg2);border-radius:12px;padding:9px 11px}
+.kpi small{display:block;color:var(--mut);font-size:12px}
+.kpi b{font-size:17px}
+.bars .br{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bars .tr{height:8px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.bars .tr i{display:block;height:100%;border-radius:4px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.pc{grid-template-columns:1fr}}
+.pc ul{margin:0;padding-inline-start:18px;font-size:13.5px}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 8px;background:var(--bg2);color:var(--mut);margin:2px}
+.fails{color:var(--bad);font-size:13px}
+.back{border:0;background:none;color:var(--pri);padding:6px 0;min-height:36px}
+</style>
+
+<style>
+.fl label{display:block;margin:14px 0 2px;font-size:14px}
+.fl output{float:inline-end;font-weight:700;color:var(--pri)}
+.fl input[type=range]{width:100%;accent-color:var(--pri);height:28px}
+.fl input[type=time],.fl input[type=number],.fl input[type=text],.fl input[type=url],.fl select,.fi{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;background:var(--bg);color:var(--ink);width:min(960px,96vw);max-height:90vh;box-shadow:0 20px 60px rgb(0 0 0/.35)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.dh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+.dh h2{margin:0;margin-inline-end:auto;font-size:18px}
+.db{padding:14px 18px 20px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:500;color:var(--mut)}
+.scroll{overflow-x:auto}
+.win{background:var(--pri2);font-weight:700}
+</style>
+<dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button class="tb" id="dlgX" aria-label="إغلاق">✕</button></div><div class="db" id="dlgB"></div></dialog>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/app.bundle.js"></script>
+<noscript><p style="padding:80px 20px">يتطلب هذا التطبيق تفعيل JavaScript.</p></noscript>
+</body>
+</html>
